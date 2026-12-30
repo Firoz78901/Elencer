@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ELENCER rewards app</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b1b33"><link rel="icon" href="icon-192.png">
+<meta name="claude:search" content="A clickable prototype of ELENCER, an Android-style rewards app. You can browse tasks, check in daily, view a wallet, request a withdrawal and see referrals, using demo data in navy, emerald and white.">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f3f6f9;--card:#fff;--ink:#0b1b33;--mute:#5d6b82;--navy:#0b1b33;--em:#0f9f6e;--line:#e0e6ee;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#081327;--card:#10203d;--ink:#fff;--mute:#9fb0c9;--line:#213558;--navy:#162c52;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#081327;--card:#10203d;--ink:#fff;--mute:#9fb0c9;--line:#213558;--navy:#162c52;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.5 Manrope,system-ui,sans-serif}
+main{max-width:420px;margin:auto;padding:20px 16px 96px}h1{font-size:24px;margin:0 0 16px}h2{font-size:16px;margin:22px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:10px}
+.hero{background:var(--navy);color:#fff;border-radius:26px;padding:22px;border-bottom:6px solid var(--em)}.big{font-size:42px;font-weight:800}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}a{color:inherit;text-decoration:none}
+small{color:var(--mute);display:block}.hero small{color:#b9c8df}
+.pts{color:var(--em);font-weight:800;white-space:nowrap}
+.btn,input,select{width:100%;padding:13px;border-radius:14px;font:inherit;margin-top:10px}
+.btn{display:block;text-align:center;border:0;background:var(--em);color:#fff;font-weight:800;cursor:pointer}.btn:disabled{opacity:.55}
+input,select{border:1px solid var(--line);background:var(--card);color:var(--ink)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px))}
+nav a{flex:1;max-width:84px;text-align:center;font-size:11px;color:var(--mute)}nav a.on{color:var(--em);font-weight:800}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.splash{text-align:center;padding-top:25vh}.logo{width:96px;height:96px;margin:auto;border-radius:30px;background:var(--em);color:#fff;font-size:52px;font-weight:800;display:grid;place-items:center}
+</style></head><body><main id="app"></main><nav id="nav"></nav>
+<script>
+let pts=1250,total=3400,checked=false,signup=false,done={};
+const tasks=[['Complete a short survey',120,'5 min','Answer 8 questions about your shopping habits.'],['Check a shop listing',80,'3 min','Confirm a local shop’s address and opening hours.'],['Label 20 photos',150,'10 min','Choose the correct category for each photo.']];
+const tx=[['Survey reward','+120'],['Daily check-in','+10'],['Withdrawal request','−500']];
+const I={home:'M3 11l9-8 9 8M5 10v10h14V10',tasks:'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',wallet:'M3 7h18v13H3zM3 7l13-4v4M16 13h2',referral:'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-8 14-8 14 0M19 8v6M16 11h6',profile:'M12 12a5 5 0 100-10 5 5 0 000 10zM4 22c0-9 16-9 16 0'};
+const taskCard=(t,i)=>`<a href="#task-${i}" class="card row"><div><b>${t[0]}</b><small>${done[i]?'In review':t[2]}</small></div><span class="pts">+${t[1]} pts</span></a>`;
+const list=()=>tx.map(t=>`<div class="card row"><span>${t[0]}</span><b class="${t[1][0]=='+'?'pts':''}">${t[1]}</b></div>`).join('');
+const bal=()=>`<div class="hero"><small>Available points</small><div class="big">${pts.toLocaleString()}</div><small>Total earned: ${total.toLocaleString()} pts</small></div>`;
+const V={
+splash:()=>`<div class="splash"><div class="logo">E</div><h1>ELENCER</h1><p>Small tasks. Real rewards.</p><a class="btn" href="#login">Get started</a></div>`,
+login:()=>`<h1>${signup?'Create your account':'Welcome back'}</h1>${signup?'<input placeholder="Full name">':''}<input type="email" placeholder="Email"><input type="password" placeholder="Password">${signup?'<input placeholder="Referral code (optional)">':''}<a class="btn" href="#home">${signup?'Sign up':'Log in'}</a><button class="btn" onclick="signup=!signup;draw()">${signup?'I already have an account':'Create a new account'}</button><small>Demo screen: nothing you type is saved.</small>`,
+home:()=>`<h1>Home</h1>${bal()}<button class="btn" ${checked?'disabled':''} onclick="checked=true;pts+=10;total+=10;tx.unshift(['Daily check-in','+10']);draw()">${checked?'Checked in today':'Daily check-in: +10 pts'}</button><h2>Featured tasks</h2>${tasks.slice(0,2).map(taskCard).join('')}<h2>Recent transactions</h2>${list()}`,
+tasks:()=>`<h1>Available tasks</h1>${tasks.map(taskCard).join('')}`,
+task:i=>{const t=tasks[i]||tasks[0];return `<a href="#tasks">‹ Back</a><h1>${t[0]}</h1><div class="card"><span class="pts">+${t[1]} pts</span><small>${t[2]}</small><p>${t[3]}</p><small>Points are added after your work is approved.</small></div><input placeholder="Add your proof or note"><button class="btn" ${done[i]?'disabled':''} onclick="done[${+i}]=1;draw()">${done[i]?'Submitted for review':'Submit for review'}</button>`},
+wallet:()=>`<h1>Wallet</h1>${bal()}<a class="btn" href="#withdraw">Withdraw</a><h2>Transactions</h2>${list()}`,
+withdraw:()=>`<h1>Withdrawal</h1><div class="card">Available: <b>${pts} pts</b><small>Demo rate: 100 pts = ৳10. Minimum 500 pts.</small></div><select><option>bKash</option><option>Nagad</option></select><input placeholder="Account number"><input id="amt" type="number" placeholder="Points to withdraw"><button class="btn" onclick="req()">Request withdrawal</button><p id="msg" role="status"></p>`,
+referral:()=>`<h1>Invite friends</h1><div class="hero"><small>Your referral code</small><div class="big">ELEN24</div></div><button class="btn" onclick="navigator.clipboard&&navigator.clipboard.writeText('ELEN24').then(()=>this.textContent='Code copied')">Copy code</button><div class="card" style="margin-top:14px">You get <span class="pts">100 pts</span> after your friend’s first task is approved. Joining is free.</div>`,
+profile:()=>`<h1>Profile</h1><div class="card"><b>Demo User</b><small>demo@example.com</small></div>${['Wallet','Referral','Withdraw'].map(x=>`<a class="card row" href="#${x.toLowerCase()}">${x}<span>›</span></a>`).join('')}<a class="btn" href="#login">Log out</a>`};
+function req(){const n=+document.getElementById('amt').value;const m=document.getElementById('msg');if(!Number.isInteger(n)||n<500||n>pts){m.textContent='Enter a whole number from 500 up to your balance.';return}pts-=n;tx.unshift(['Withdrawal request','−'+n]);draw();document.getElementById('msg').textContent='Request sent. It is waiting for review (demo).'}
+function draw(){const [v,i]=(location.hash.slice(1)||'splash').split('-');const k=V[v]?v:'splash';document.getElementById('app').innerHTML=V[k](i);const n=document.getElementById('nav');n.style.display=k=='splash'||k=='login'?'none':'flex';n.innerHTML=Object.keys(I).map(x=>`<a href="#${x}" class="${x==k?'on':''}"><svg viewBox="0 0 24 24"><path d="${I[x]}"/></svg><br>${x[0].toUpperCase()+x.slice(1)}</a>`).join('')}
+onhashchange=()=>{draw();scrollTo(0,0)};draw();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
